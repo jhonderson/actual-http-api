@@ -6,6 +6,11 @@ const { config } = require('../../config/config');
 
 const router = express.Router();
 
+// Every v1 route requires the API key. Applying it router-wide, before any route is
+// registered, means a new route cannot be exposed by forgetting to add the middleware
+// (GHSA-2g58-j3cv-r8qx: GET /budgets and GET /actualhttpapiversion were reachable without it).
+router.use(authorizeRequest);
+
 // Must be registered before the /budgets/:budgetSyncId middleware below, otherwise
 // :budgetSyncId captures the literal string "import" and the request is treated as a
 // request for a budget with that sync id. This route applies authorizeRequest itself.

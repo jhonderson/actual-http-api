@@ -58,6 +58,28 @@ describe('API Key Authorization Middleware', () => {
       expect(next).not.toHaveBeenCalled();
     });
 
+    it('should return 403 if API key differs only in length in production', async () => {
+      config.apiKey = 'valid-key';
+      config.nodeEnv = 'production';
+      req.get.mockReturnValue('valid-key-but-longer');
+
+      await authorizeRequest(req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('should return 403 if no API key is configured in production', async () => {
+      config.apiKey = '';
+      config.nodeEnv = 'production';
+      req.get.mockReturnValue('');
+
+      await authorizeRequest(req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(next).not.toHaveBeenCalled();
+    });
+
     it('should call next() regardless of API key in non-production', async () => {
       config.apiKey = 'valid-key';
       config.nodeEnv = 'development';
