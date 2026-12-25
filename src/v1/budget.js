@@ -481,6 +481,30 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return actualApi.updateNote(`schedule-${scheduleId}`, note);
   }
 
+  async function getCategoryAutomations(categoryId) {
+    return actualApi.getCategoryAutomations(categoryId);
+  }
+
+  async function setCategoryAutomations(categoryId, automations) {
+    return actualApi.setCategoryAutomations(categoryId, automations);
+  }
+
+  async function getCategoryAutomationCleanup(categoryId) {
+    return actualApi.getCategoryAutomationCleanup(categoryId);
+  }
+
+  async function setCategoryAutomationCleanup(categoryId, cleanup) {
+    return actualApi.setCategoryAutomationCleanup(categoryId, cleanup);
+  }
+
+  async function getAutomationCleanupGroups() {
+    return actualApi.getAutomationCleanupGroups();
+  }
+
+  async function createAutomationCleanupGroup(name) {
+    return actualApi.createAutomationCleanupGroup(name);
+  }
+
   async function getScheduleDates(date, options) {
     return actualApi.getScheduleDates(date, options);
   }
@@ -690,6 +714,12 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     setScheduleNotes: setScheduleNotes,
     exportData: exportData,
     runQuery: runQuery,
+    getCategoryAutomations: getCategoryAutomations,
+    setCategoryAutomations: setCategoryAutomations,
+    getCategoryAutomationCleanup: getCategoryAutomationCleanup,
+    setCategoryAutomationCleanup: setCategoryAutomationCleanup,
+    getAutomationCleanupGroups: getAutomationCleanupGroups,
+    createAutomationCleanupGroup: createAutomationCleanupGroup,
     getScheduleDates: getScheduleDates,
     getDashboardPages: getDashboardPages,
     createDashboardPage: createDashboardPage,
