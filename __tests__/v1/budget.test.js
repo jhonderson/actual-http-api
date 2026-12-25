@@ -1328,4 +1328,59 @@ describe('Budget Module', () => {
       expect(result).toEqual([]);
     });
   });
+
+  describe('Automations, dashboards and batch updates', () => {
+    let budget;
+
+    beforeEach(async () => {
+      Object.assign(mockActualApi, {
+        getDashboardPages: jest.fn().mockResolvedValue([{ id: 'p1' }]),
+        getDashboardWidgets: jest.fn().mockResolvedValue([{ id: 'w1' }]),
+        renameDashboardPage: jest.fn(),
+        deleteDashboardPage: jest.fn(),
+        updateDashboardWidget: jest.fn(),
+        getBudgetMonths: jest.fn().mockResolvedValue(['2027-01']),
+        getCategories: jest.fn().mockResolvedValue([{ id: 'cat1' }, { id: 'inc1', is_income: true }]),
+      });
+      getActualApiClient.mockResolvedValue(mockActualApi);
+      budget = await Budget('sync-id');
+    });
+
+    it('should report 501 when the library lacks automations', async () => {
+      await expect(budget.getCategoryAutomations('cat1')).rejects.toMatchObject({ status: 501 });
+    });
+
+    it('should call the library automations when available', async () => {
+      mockActualApi.getCategoryAutomations = jest.fn().mockResolvedValue([]);
+      await budget.getCategoryAutomations('cat1');
+      expect(mockActualApi.getCategoryAutomations).toHaveBeenCalledWith('cat1');
+    });
+
+    it('should not write to unknown dashboard pages or widgets', async () => {
+      await expect(budget.renameDashboardPage('nope', 'x')).rejects.toMatchObject({ status: 404 });
+      await expect(budget.updateDashboardWidget({ id: 'nope' })).rejects.toMatchObject({ status: 404 });
+      expect(mockActualApi.renameDashboardPage).not.toHaveBeenCalled();
+      expect(mockActualApi.updateDashboardWidget).not.toHaveBeenCalled();
+    });
+
+    it('should not delete the last dashboard page', async () => {
+      await expect(budget.deleteDashboardPage('p1')).rejects.toMatchObject({ status: 400 });
+      expect(mockActualApi.deleteDashboardPage).not.toHaveBeenCalled();
+    });
+
+    it('should apply batch updates', async () => {
+      await budget.batchUpdateMonthCategories([{ month: '2027-01', categoryId: 'cat1', budgeted: 5 }]);
+      expect(mockActualApi.setBudgetAmount).toHaveBeenCalledWith('2027-01', 'cat1', 5);
+    });
+
+    it.each([
+      [{ month: '2000-01', categoryId: 'cat1', budgeted: 1 }, 404],
+      [{ month: '2027-01', categoryId: 'nope', budgeted: 1 }, 404],
+      [{ month: '2027-01', categoryId: 'inc1', carryover: true }, 400],
+    ])('should write nothing when the batch contains %o', async (badUpdate, status) => {
+      const updates = [{ month: '2027-01', categoryId: 'cat1', budgeted: 5 }, badUpdate];
+      await expect(budget.batchUpdateMonthCategories(updates)).rejects.toMatchObject({ status });
+      expect(mockActualApi.setBudgetAmount).not.toHaveBeenCalled();
+    });
+  });
 });

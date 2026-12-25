@@ -60,6 +60,7 @@ describe('Schedules Routes', () => {
         amount: -160000,
       }),
       deleteSchedule: jest.fn().mockResolvedValue(undefined),
+      getScheduleDates: jest.fn().mockResolvedValue(['2027-01-01']),
     };
 
     mockReq = {
@@ -343,6 +344,144 @@ describe('Schedules Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
+    });
+  });
+
+  describe('POST /budgets/:budgetSyncId/schedules/dates', () => {
+    it('should register the route', () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      expect(mockRouter.post).toHaveBeenCalledWith(
+        '/budgets/:budgetSyncId/schedules/dates',
+        expect.any(Function)
+      );
+    });
+
+    it('should expand a date', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['POST /budgets/:budgetSyncId/schedules/dates'];
+      mockReq.body = { date: '2027-01-01', count: 1 };
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockBudget.getScheduleDates).toHaveBeenCalledWith('2027-01-01', { start: undefined, end: undefined, count: 1 });
+      expect(mockRes.json).toHaveBeenCalledWith({ data: ['2027-01-01'] });
+    });
+
+    it('should reject without date', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['POST /budgets/:budgetSyncId/schedules/dates'];
+      mockReq.body = { date: '2027-01-01', count: 1 };
+      mockReq.body = {};
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockBudget.getScheduleDates).not.toHaveBeenCalled();
+    });
+
+    it('should handle errors from getScheduleDates', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['POST /budgets/:budgetSyncId/schedules/dates'];
+      mockReq.body = { date: '2027-01-01', count: 1 };
+      const error = new Error('Failed');
+      mockBudget.getScheduleDates.mockRejectedValueOnce(error);
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockNext).toHaveBeenCalledWith(error);
+    });
+
+    it('should return 400 for library validation errors', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['POST /budgets/:budgetSyncId/schedules/dates'];
+      mockReq.body = { date: '2027-01-01', count: 1 };
+      mockBudget.getScheduleDates.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /budgets/:budgetSyncId/schedules/:scheduleId/dates', () => {
+    it('should register the route', () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      expect(mockRouter.get).toHaveBeenCalledWith(
+        '/budgets/:budgetSyncId/schedules/:scheduleId/dates',
+        expect.any(Function)
+      );
+    });
+
+    it('should expand the date of a saved schedule', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['GET /budgets/:budgetSyncId/schedules/:scheduleId/dates'];
+      mockReq.params = { scheduleId: 'schedule1' };
+      mockReq.query = { count: '2', end: '2027-12-31' };
+      mockBudget.getSchedule.mockResolvedValueOnce({ id: 'schedule1', date: '2027-01-01' });
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockBudget.getSchedule).toHaveBeenCalledWith('schedule1');
+      expect(mockBudget.getScheduleDates).toHaveBeenCalledWith('2027-01-01', { start: undefined, end: '2027-12-31', count: 2 });
+      expect(mockRes.json).toHaveBeenCalledWith({ data: ['2027-01-01'] });
+    });
+
+    it('should handle errors from getScheduleDates', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['GET /budgets/:budgetSyncId/schedules/:scheduleId/dates'];
+      mockReq.params = { scheduleId: 'schedule1' };
+      mockReq.query = { count: '2', end: '2027-12-31' };
+      const error = new Error('Failed');
+      mockBudget.getScheduleDates.mockRejectedValueOnce(error);
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockNext).toHaveBeenCalledWith(error);
+    });
+
+    it('should return 400 for library validation errors', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['GET /budgets/:budgetSyncId/schedules/:scheduleId/dates'];
+      mockReq.params = { scheduleId: 'schedule1' };
+      mockReq.query = { count: '2', end: '2027-12-31' };
+      mockBudget.getScheduleDates.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).not.toHaveBeenCalled();
+    });
+
+    it('should handle not found schedule', async () => {
+      const schedulesModule = require('../../../src/v1/routes/schedules');
+      schedulesModule(mockRouter);
+
+      const handler = handlers['GET /budgets/:budgetSyncId/schedules/:scheduleId/dates'];
+      mockReq.params.scheduleId = 'nonexistent';
+      mockBudget.getSchedule.mockResolvedValueOnce(undefined);
+
+      await handler(mockReq, mockRes, mockNext);
+
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
     });
   });
 });
