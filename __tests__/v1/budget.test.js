@@ -1329,7 +1329,7 @@ describe('Budget Module', () => {
     });
   });
 
-  describe('Dashboards and batch updates', () => {
+  describe('Automations, dashboards and batch updates', () => {
     let budget;
 
     beforeEach(async () => {
@@ -1344,6 +1344,16 @@ describe('Budget Module', () => {
       });
       getActualApiClient.mockResolvedValue(mockActualApi);
       budget = await Budget('sync-id');
+    });
+
+    it('should report 501 when the library lacks automations', async () => {
+      await expect(budget.getCategoryAutomations('cat1')).rejects.toMatchObject({ status: 501 });
+    });
+
+    it('should call the library automations when available', async () => {
+      mockActualApi.getCategoryAutomations = jest.fn().mockResolvedValue([]);
+      await budget.getCategoryAutomations('cat1');
+      expect(mockActualApi.getCategoryAutomations).toHaveBeenCalledWith('cat1');
     });
 
     it('should not write to unknown dashboard pages or widgets', async () => {
