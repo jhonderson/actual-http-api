@@ -1,5 +1,3 @@
-const { handleRouteError, badRequest } = require('./route-errors');
-
 /**
  * @swagger
  * tags:
@@ -122,7 +120,7 @@ module.exports = (router) => {
     try {
       res.json({ 'data': await res.locals.budget.getCategoryAutomations(req.params.categoryId) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -130,12 +128,12 @@ module.exports = (router) => {
     try {
       const { automations } = req.body || {};
       if (!Array.isArray(automations)) {
-        throw badRequest('automations is required and must be an array');
+        throw new Error('automations is required and must be an array');
       }
       await res.locals.budget.setCategoryAutomations(req.params.categoryId, automations);
       res.json({ 'message': 'Automations updated' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -217,7 +215,7 @@ module.exports = (router) => {
     try {
       res.json({ 'data': await res.locals.budget.getCategoryAutomationCleanup(req.params.categoryId) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -225,12 +223,12 @@ module.exports = (router) => {
     try {
       const { cleanup } = req.body || {};
       if (!Array.isArray(cleanup)) {
-        throw badRequest('cleanup is required and must be an array');
+        throw new Error('cleanup is required and must be an array');
       }
       await res.locals.budget.setCategoryAutomationCleanup(req.params.categoryId, cleanup);
       res.json({ 'message': 'Cleanup roles updated' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -311,7 +309,7 @@ module.exports = (router) => {
     try {
       res.json({ 'data': await res.locals.budget.getAutomationCleanupGroups() });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -319,11 +317,11 @@ module.exports = (router) => {
     try {
       const { name } = req.body || {};
       if (typeof name !== 'string' || !name.trim()) {
-        throw badRequest('name is required');
+        throw new Error('name is required');
       }
       res.json({ 'data': await res.locals.budget.createAutomationCleanupGroup(name) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 };

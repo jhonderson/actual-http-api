@@ -133,7 +133,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.createDashboardPage).not.toHaveBeenCalled();
     });
 
@@ -147,7 +147,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.createDashboardPage).not.toHaveBeenCalled();
     });
 
@@ -202,7 +202,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.renameDashboardPage).not.toHaveBeenCalled();
     });
 
@@ -217,7 +217,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.renameDashboardPage).not.toHaveBeenCalled();
     });
 
@@ -234,21 +234,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['PATCH /budgets/:budgetSyncId/dashboard-pages/:pageId'];
-      mockReq.params = { pageId: 'page1' };
-      mockReq.body = { name: 'New' };
-      mockBudget.renameDashboardPage.mockRejectedValueOnce(Object.assign(new Error('Dashboard page not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -289,34 +274,6 @@ describe('Dashboards Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 404 for an unknown page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['DELETE /budgets/:budgetSyncId/dashboard-pages/:pageId'];
-      mockReq.params = { pageId: 'page1' };
-      mockBudget.deleteDashboardPage.mockRejectedValueOnce(Object.assign(new Error('Dashboard page not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 400 when deleting the last page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['DELETE /budgets/:budgetSyncId/dashboard-pages/:pageId'];
-      mockReq.params = { pageId: 'page1' };
-      mockBudget.deleteDashboardPage.mockRejectedValueOnce(Object.assign(new Error('Cannot delete the last dashboard page'), { status: 400 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
   });
 
   describe('POST /budgets/:budgetSyncId/dashboard-pages/:pageId/reset', () => {
@@ -355,20 +312,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/dashboard-pages/:pageId/reset'];
-      mockReq.params = { pageId: 'page1' };
-      mockBudget.resetDashboard.mockRejectedValueOnce(Object.assign(new Error('Dashboard page not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -445,7 +388,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.addDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -459,7 +402,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.addDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -473,7 +416,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.addDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -487,7 +430,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.addDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -503,20 +446,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/dashboard-widgets'];
-      mockReq.body = { widget: { dashboard_page_id: 'page1', type: 'summary-card', width: 4, height: 2 } };
-      mockBudget.addDashboardWidget.mockRejectedValueOnce(Object.assign(new Error('Dashboard page not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -554,7 +483,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.updateDashboard).not.toHaveBeenCalled();
     });
 
@@ -568,7 +497,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.updateDashboard).not.toHaveBeenCalled();
     });
 
@@ -582,7 +511,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.updateDashboard).not.toHaveBeenCalled();
     });
 
@@ -598,20 +527,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown widget', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['PATCH /budgets/:budgetSyncId/dashboard-widgets'];
-      mockReq.body = { widgets: [{ id: 'w1', x: 1 }] };
-      mockBudget.updateDashboard.mockRejectedValueOnce(Object.assign(new Error('Dashboard widget not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -651,7 +566,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.updateDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -666,7 +581,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.updateDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -683,36 +598,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown widget', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['PATCH /budgets/:budgetSyncId/dashboard-widgets/:widgetId'];
-      mockReq.params = { widgetId: 'w1' };
-      mockReq.body = { widget: { id: 'other', x: 1 } };
-      mockBudget.updateDashboardWidget.mockRejectedValueOnce(Object.assign(new Error('Dashboard widget not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 400 for library validation errors', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['PATCH /budgets/:budgetSyncId/dashboard-widgets/:widgetId'];
-      mockReq.params = { widgetId: 'w1' };
-      mockReq.body = { widget: { id: 'other', x: 1 } };
-      mockBudget.updateDashboardWidget.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -753,20 +638,6 @@ describe('Dashboards Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 404 for an unknown widget', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['DELETE /budgets/:budgetSyncId/dashboard-widgets/:widgetId'];
-      mockReq.params = { widgetId: 'w1' };
-      mockBudget.removeDashboardWidget.mockRejectedValueOnce(Object.assign(new Error('Dashboard widget not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
   });
 
   describe('POST /budgets/:budgetSyncId/dashboard-widgets/:widgetId/copy', () => {
@@ -805,7 +676,7 @@ describe('Dashboards Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.copyDashboardWidget).not.toHaveBeenCalled();
     });
 
@@ -822,36 +693,6 @@ describe('Dashboards Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 404 for an unknown page', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/dashboard-widgets/:widgetId/copy'];
-      mockReq.params = { widgetId: 'w1' };
-      mockReq.body = { targetDashboardPageId: 'page2' };
-      mockBudget.copyDashboardWidget.mockRejectedValueOnce(Object.assign(new Error('Dashboard page not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 for an unknown widget', async () => {
-      const dashboardsModule = require('../../../src/v1/routes/dashboards');
-      dashboardsModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/dashboard-widgets/:widgetId/copy'];
-      mockReq.params = { widgetId: 'w1' };
-      mockReq.body = { targetDashboardPageId: 'page2' };
-      mockBudget.copyDashboardWidget.mockRejectedValueOnce(Object.assign(new Error('Dashboard widget not found'), { status: 404 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 });

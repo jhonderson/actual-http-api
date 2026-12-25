@@ -19,7 +19,8 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.message.includes('not found')
     || err.message.includes('Not found')
     || err.message.includes('No budget')
-    || err.message.includes('Cannot destructure property')) {
+    || err.message.includes('Cannot destructure property')
+    || /category ".*" does not exist/.test(err.message)) {
     clientError(res, 404, err, err.message);
   } else if (err.message.includes('Invalid month')
     || err.message.includes('required')
@@ -27,6 +28,12 @@ const errorHandler = (err, req, res, next) => {
     || err.message.includes('does not exist on table')
     || err.message.includes('convert to integer')
     || err.message.includes('must be')
+    || err.message.includes('Cannot delete the last dashboard page')
+    || err.message.includes('Cannot expand schedule date')
+    || err.message.includes('Invalid start date')
+    || err.message.includes('Invalid end date')
+    // Validation errors the Actual library reports for automations
+    || err.message.startsWith('category-automation')
     // Errors the Actual library reports for an unusable uploaded budget file
     || err.message.includes('not-zip-file')
     || err.message.includes('invalid-zip-file')
@@ -36,6 +43,8 @@ const errorHandler = (err, req, res, next) => {
     || err.message.includes('not-ynab5')
   ) {
     clientError(res, 400, err, err.message);
+  } else if (err.message.includes('is not supported by the installed version')) {
+    clientError(res, 501, err, err.message);
   } else if (err.message.includes('could not be uploaded to the Actual server')) {
     serverError(res, err, err.message);
   } else {

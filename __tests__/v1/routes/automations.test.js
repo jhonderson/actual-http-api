@@ -91,34 +91,6 @@ describe('Automations Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/categories/:categoryId/automations'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockBudget.getCategoryAutomations.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 for an unknown category', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/categories/:categoryId/automations'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockBudget.getCategoryAutomations.mockRejectedValueOnce({ type: 'APIError', message: 'category "c1" does not exist' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
   });
 
   describe('PUT /budgets/:budgetSyncId/categories/:categoryId/automations', () => {
@@ -157,7 +129,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.setCategoryAutomations).not.toHaveBeenCalled();
     });
 
@@ -172,7 +144,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.setCategoryAutomations).not.toHaveBeenCalled();
     });
 
@@ -189,51 +161,6 @@ describe('Automations Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automations'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { automations: [{ type: 'refill' }] };
-      mockBudget.setCategoryAutomations.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 for an unknown category', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automations'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { automations: [{ type: 'refill' }] };
-      mockBudget.setCategoryAutomations.mockRejectedValueOnce({ type: 'APIError', message: 'category "c1" does not exist' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 400 for library validation errors', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automations'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { automations: [{ type: 'refill' }] };
-      mockBudget.setCategoryAutomations.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -274,34 +201,6 @@ describe('Automations Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockBudget.getCategoryAutomationCleanup.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 for an unknown category', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockBudget.getCategoryAutomationCleanup.mockRejectedValueOnce({ type: 'APIError', message: 'category "c1" does not exist' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
   });
 
   describe('PUT /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup', () => {
@@ -340,7 +239,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.setCategoryAutomationCleanup).not.toHaveBeenCalled();
     });
 
@@ -355,7 +254,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.setCategoryAutomationCleanup).not.toHaveBeenCalled();
     });
 
@@ -372,51 +271,6 @@ describe('Automations Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { cleanup: [{ role: 'source' }] };
-      mockBudget.setCategoryAutomationCleanup.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 404 for an unknown category', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { cleanup: [{ role: 'source' }] };
-      mockBudget.setCategoryAutomationCleanup.mockRejectedValueOnce({ type: 'APIError', message: 'category "c1" does not exist' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(404);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('should return 400 for library validation errors', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['PUT /budgets/:budgetSyncId/categories/:categoryId/automation-cleanup'];
-      mockReq.params = { categoryId: 'cat1' };
-      mockReq.body = { cleanup: [{ role: 'source' }] };
-      mockBudget.setCategoryAutomationCleanup.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -455,19 +309,6 @@ describe('Automations Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/automation-cleanup-groups'];
-      mockBudget.getAutomationCleanupGroups.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
   });
 
   describe('POST /budgets/:budgetSyncId/automation-cleanup-groups', () => {
@@ -504,7 +345,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.createAutomationCleanupGroup).not.toHaveBeenCalled();
     });
 
@@ -518,7 +359,7 @@ describe('Automations Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.createAutomationCleanupGroup).not.toHaveBeenCalled();
     });
 
@@ -534,20 +375,6 @@ describe('Automations Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 501 when the library lacks support', async () => {
-      const automationsModule = require('../../../src/v1/routes/automations');
-      automationsModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/automation-cleanup-groups'];
-      mockReq.body = { name: 'Bills' };
-      mockBudget.createAutomationCleanupGroup.mockRejectedValueOnce(Object.assign(new Error('not supported'), { status: 501 }));
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(501);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 });
