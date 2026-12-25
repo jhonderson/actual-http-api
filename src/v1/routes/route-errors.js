@@ -3,7 +3,7 @@
 exports.handleRouteError = (err, res, next) => {
   let status = err.status;
   if (!status && err.type === 'APIError') {
-    status = /not found|category ".*" does not exist/.test(err.message) ? 404 : 400;
+    status = err.message.includes('not found') ? 404 : 400;
   }
   if (!status) {
     next(err);

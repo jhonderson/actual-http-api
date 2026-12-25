@@ -486,38 +486,6 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return Object.assign(new Error(message), { status });
   }
 
-  // Automations are only available in newer @actual-app/api releases than some installs have
-  function requireApiMethod(name) {
-    if (typeof actualApi[name] !== 'function') {
-      throw httpError(501, `${name} is not supported by the installed version of @actual-app/api`);
-    }
-    return actualApi[name];
-  }
-
-  async function getCategoryAutomations(categoryId) {
-    return requireApiMethod('getCategoryAutomations')(categoryId);
-  }
-
-  async function setCategoryAutomations(categoryId, automations) {
-    return requireApiMethod('setCategoryAutomations')(categoryId, automations);
-  }
-
-  async function getCategoryAutomationCleanup(categoryId) {
-    return requireApiMethod('getCategoryAutomationCleanup')(categoryId);
-  }
-
-  async function setCategoryAutomationCleanup(categoryId, cleanup) {
-    return requireApiMethod('setCategoryAutomationCleanup')(categoryId, cleanup);
-  }
-
-  async function getAutomationCleanupGroups() {
-    return requireApiMethod('getAutomationCleanupGroups')();
-  }
-
-  async function createAutomationCleanupGroup(name) {
-    return requireApiMethod('createAutomationCleanupGroup')(name);
-  }
-
   async function getScheduleDates(date, options) {
     return actualApi.getScheduleDates(date, options);
   }
@@ -755,12 +723,6 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     setScheduleNotes: setScheduleNotes,
     exportData: exportData,
     runQuery: runQuery,
-    getCategoryAutomations: getCategoryAutomations,
-    setCategoryAutomations: setCategoryAutomations,
-    getCategoryAutomationCleanup: getCategoryAutomationCleanup,
-    setCategoryAutomationCleanup: setCategoryAutomationCleanup,
-    getAutomationCleanupGroups: getAutomationCleanupGroups,
-    createAutomationCleanupGroup: createAutomationCleanupGroup,
     getScheduleDates: getScheduleDates,
     getDashboardPages: getDashboardPages,
     createDashboardPage: createDashboardPage,

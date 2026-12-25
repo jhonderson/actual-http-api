@@ -42,7 +42,6 @@ require('./run-query')(router);
 require('./tags')(router);
 require('./notes')(router);
 require('./utils')(router);
-require('./automations')(router);
 require('./dashboards')(router);
 require('./sync')(router);
 
