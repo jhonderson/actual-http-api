@@ -1,4 +1,5 @@
 const { validatePaginationParameters, paginate } = require('../../utils/utils');
+const { handleRouteError, badRequest } = require('./route-errors');
 
 /**
  * @swagger
@@ -403,6 +404,144 @@ module.exports = (router) => {
       res.json({ 'message': 'Schedule deleted' });
     } catch (err) {
       next(err);
+    }
+  });
+
+  /**
+   * @swagger
+   * /budgets/{budgetSyncId}/schedules/dates:
+   *   post:
+   *     summary: Expands a date or recurrence into the dates it falls on
+   *     description: "Works on recurrences that are not saved yet. start defaults to today. A never ending recurrence needs end or count."
+   *     tags: [Schedules]
+   *     security:
+   *       - apiKey: []
+   *     parameters:
+   *       - $ref: '#/components/parameters/budgetSyncId'
+   *       - $ref: '#/components/parameters/budgetEncryptionPassword'
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required:
+   *               - date
+   *             properties:
+   *               date:
+   *                 oneOf:
+   *                   - type: string
+   *                     format: date
+   *                   - $ref: '#/components/schemas/RecurConfig'
+   *               start:
+   *                 type: string
+   *                 format: date
+   *               end:
+   *                 type: string
+   *                 format: date
+   *               count:
+   *                 type: integer
+   *     responses:
+   *       '200':
+   *         description: Dates in ascending order
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               required:
+   *                 - data
+   *               properties:
+   *                 data:
+   *                   type: array
+   *                   items:
+   *                     type: string
+   *                     format: date
+   *       '400':
+   *         $ref: '#/components/responses/400'
+   *       '404':
+   *         $ref: '#/components/responses/404'
+   *       '500':
+   *         $ref: '#/components/responses/500'
+   */
+  router.post('/budgets/:budgetSyncId/schedules/dates', async (req, res, next) => {
+    try {
+      const { date, start, end, count } = req.body || {};
+      if (!date) {
+        throw badRequest('date is required');
+      }
+      res.json({ 'data': await res.locals.budget.getScheduleDates(date, { start, end, count }) });
+    } catch (err) {
+      handleRouteError(err, res, next);
+    }
+  });
+
+  /**
+   * @swagger
+   * /budgets/{budgetSyncId}/schedules/{scheduleId}/dates:
+   *   get:
+   *     summary: Returns the dates a saved schedule falls on
+   *     description: "start defaults to today. A never ending recurrence needs end or count."
+   *     tags: [Schedules]
+   *     security:
+   *       - apiKey: []
+   *     parameters:
+   *       - $ref: '#/components/parameters/budgetSyncId'
+   *       - $ref: '#/components/parameters/scheduleId'
+   *       - $ref: '#/components/parameters/budgetEncryptionPassword'
+   *       - in: query
+   *         name: start
+   *         required: false
+   *         schema:
+   *           type: string
+   *         description: First date to include, YYYY-MM-DD
+   *       - in: query
+   *         name: end
+   *         required: false
+   *         schema:
+   *           type: string
+   *         description: Last date to include, YYYY-MM-DD
+   *       - in: query
+   *         name: count
+   *         required: false
+   *         schema:
+   *           type: integer
+   *         description: Maximum number of dates
+   *     responses:
+   *       '200':
+   *         description: Dates in ascending order
+   *         content:
+   *           application/json:
+   *             schema:
+   *               type: object
+   *               required:
+   *                 - data
+   *               properties:
+   *                 data:
+   *                   type: array
+   *                   items:
+   *                     type: string
+   *                     format: date
+   *       '400':
+   *         $ref: '#/components/responses/400'
+   *       '404':
+   *         $ref: '#/components/responses/404'
+   *       '500':
+   *         $ref: '#/components/responses/500'
+   */
+  router.get('/budgets/:budgetSyncId/schedules/:scheduleId/dates', async (req, res, next) => {
+    try {
+      const schedule = await res.locals.budget.getSchedule(req.params.scheduleId);
+      if (!schedule) {
+        throw new Error(`Schedule with id '${req.params.scheduleId}' not found`);
+      }
+      const { start, end, count } = req.query;
+      res.json({ 'data': await res.locals.budget.getScheduleDates(schedule.date, {
+        start,
+        end,
+        count: count === undefined ? undefined : Number(count),
+      }) });
+    } catch (err) {
+      handleRouteError(err, res, next);
     }
   });
 };

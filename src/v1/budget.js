@@ -481,6 +481,156 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return actualApi.updateNote(`schedule-${scheduleId}`, note);
   }
 
+  // Errors raised here carry the HTTP status the route should answer with
+  function httpError(status, message) {
+    return Object.assign(new Error(message), { status });
+  }
+
+  // Automations are only available in newer @actual-app/api releases than some installs have
+  function requireApiMethod(name) {
+    if (typeof actualApi[name] !== 'function') {
+      throw httpError(501, `${name} is not supported by the installed version of @actual-app/api`);
+    }
+    return actualApi[name];
+  }
+
+  async function getCategoryAutomations(categoryId) {
+    return requireApiMethod('getCategoryAutomations')(categoryId);
+  }
+
+  async function setCategoryAutomations(categoryId, automations) {
+    return requireApiMethod('setCategoryAutomations')(categoryId, automations);
+  }
+
+  async function getCategoryAutomationCleanup(categoryId) {
+    return requireApiMethod('getCategoryAutomationCleanup')(categoryId);
+  }
+
+  async function setCategoryAutomationCleanup(categoryId, cleanup) {
+    return requireApiMethod('setCategoryAutomationCleanup')(categoryId, cleanup);
+  }
+
+  async function getAutomationCleanupGroups() {
+    return requireApiMethod('getAutomationCleanupGroups')();
+  }
+
+  async function createAutomationCleanupGroup(name) {
+    return requireApiMethod('createAutomationCleanupGroup')(name);
+  }
+
+  async function getScheduleDates(date, options) {
+    return actualApi.getScheduleDates(date, options);
+  }
+
+  async function getDashboardPages() {
+    return actualApi.getDashboardPages();
+  }
+
+  async function getDashboardWidgets(pageId) {
+    return actualApi.getDashboardWidgets(pageId);
+  }
+
+  // The library accepts writes for ids that don't exist, so they are checked here
+  async function requireDashboardPage(pageId) {
+    const pages = await getDashboardPages();
+    if (!pages.some((page) => page.id === pageId)) {
+      throw httpError(404, `Dashboard page with id '${pageId}' not found`);
+    }
+    return pages;
+  }
+
+  async function requireDashboardWidgets(widgetIds) {
+    const existingIds = new Set((await getDashboardWidgets()).map((widget) => widget.id));
+    const missingId = widgetIds.find((widgetId) => !existingIds.has(widgetId));
+    if (missingId !== undefined) {
+      throw httpError(404, `Dashboard widget with id '${missingId}' not found`);
+    }
+  }
+
+  async function createDashboardPage(name) {
+    return actualApi.createDashboardPage(name);
+  }
+
+  async function renameDashboardPage(pageId, name) {
+    await requireDashboardPage(pageId);
+    return actualApi.renameDashboardPage(pageId, name);
+  }
+
+  async function deleteDashboardPage(pageId) {
+    const pages = await requireDashboardPage(pageId);
+    if (pages.length <= 1) {
+      throw httpError(400, 'Cannot delete the last dashboard page');
+    }
+    return actualApi.deleteDashboardPage(pageId);
+  }
+
+  async function resetDashboard(pageId) {
+    await requireDashboardPage(pageId);
+    return actualApi.resetDashboard(pageId);
+  }
+
+  async function addDashboardWidget(widget) {
+    await requireDashboardPage(widget.dashboard_page_id);
+    return actualApi.addDashboardWidget(widget);
+  }
+
+  async function updateDashboardWidget(widget) {
+    await requireDashboardWidgets([widget.id]);
+    if (widget.dashboard_page_id !== undefined) {
+      await requireDashboardPage(widget.dashboard_page_id);
+    }
+    return actualApi.updateDashboardWidget(widget);
+  }
+
+  async function updateDashboard(widgets) {
+    await requireDashboardWidgets(widgets.map((widget) => widget.id));
+    for (const widget of widgets) {
+      if (widget.dashboard_page_id !== undefined) {
+        await requireDashboardPage(widget.dashboard_page_id);
+      }
+    }
+    return actualApi.updateDashboard(widgets);
+  }
+
+  async function removeDashboardWidget(widgetId) {
+    await requireDashboardWidgets([widgetId]);
+    return actualApi.removeDashboardWidget(widgetId);
+  }
+
+  async function copyDashboardWidget(widgetId, targetDashboardPageId) {
+    await requireDashboardWidgets([widgetId]);
+    await requireDashboardPage(targetDashboardPageId);
+    return actualApi.copyDashboardWidget(widgetId, targetDashboardPageId);
+  }
+
+  async function sync() {
+    return actualApi.sync();
+  }
+
+  // A batch is not a transaction: whatever was written before a failure stays written.
+  // Everything that can be checked is therefore checked before the first write.
+  async function batchUpdateMonthCategories(updates) {
+    const months = new Set(await getMonths());
+    const categories = new Map((await getCategories()).map((category) => [category.id, category]));
+    updates.forEach(({ month, categoryId, carryover }, index) => {
+      if (!months.has(month)) {
+        throw httpError(404, `updates[${index}]: budget month '${month}' not found`);
+      }
+      const category = categories.get(categoryId);
+      if (!category) {
+        throw httpError(404, `updates[${index}]: category with id '${categoryId}' not found`);
+      }
+      if (carryover !== undefined && category.is_income) {
+        throw httpError(400, `updates[${index}]: carryover cannot be set on an income category`);
+      }
+    });
+    return actualApi.batchBudgetUpdates(async () => {
+      for (const { month, categoryId, budgeted, carryover } of updates) {
+        await updateMonthCategory(month, categoryId, { budgeted, carryover });
+      }
+    });
+  }
+
   async function shutdown() {
     actualApi.shutdown();
   }
@@ -605,6 +755,26 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     setScheduleNotes: setScheduleNotes,
     exportData: exportData,
     runQuery: runQuery,
+    getCategoryAutomations: getCategoryAutomations,
+    setCategoryAutomations: setCategoryAutomations,
+    getCategoryAutomationCleanup: getCategoryAutomationCleanup,
+    setCategoryAutomationCleanup: setCategoryAutomationCleanup,
+    getAutomationCleanupGroups: getAutomationCleanupGroups,
+    createAutomationCleanupGroup: createAutomationCleanupGroup,
+    getScheduleDates: getScheduleDates,
+    getDashboardPages: getDashboardPages,
+    createDashboardPage: createDashboardPage,
+    renameDashboardPage: renameDashboardPage,
+    deleteDashboardPage: deleteDashboardPage,
+    resetDashboard: resetDashboard,
+    getDashboardWidgets: getDashboardWidgets,
+    addDashboardWidget: addDashboardWidget,
+    updateDashboardWidget: updateDashboardWidget,
+    updateDashboard: updateDashboard,
+    removeDashboardWidget: removeDashboardWidget,
+    copyDashboardWidget: copyDashboardWidget,
+    sync: sync,
+    batchUpdateMonthCategories: batchUpdateMonthCategories,
     shutdown: shutdown,
   };
 }
