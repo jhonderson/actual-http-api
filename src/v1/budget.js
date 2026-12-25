@@ -481,6 +481,91 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return actualApi.updateNote(`schedule-${scheduleId}`, note);
   }
 
+  async function getScheduleDates(date, options) {
+    return actualApi.getScheduleDates(date, options);
+  }
+
+  async function getDashboardPages() {
+    return actualApi.getDashboardPages();
+  }
+
+  async function getDashboardWidgets(pageId) {
+    return actualApi.getDashboardWidgets(pageId);
+  }
+
+  // The library accepts writes for ids that don't exist, so they are checked here
+  async function requireDashboardPage(pageId) {
+    const pages = await getDashboardPages();
+    if (!pages.some((page) => page.id === pageId)) {
+      throw new Error(`Dashboard page with id '${pageId}' not found`);
+    }
+    return pages;
+  }
+
+  async function requireDashboardWidgets(widgetIds) {
+    const existingIds = new Set((await getDashboardWidgets()).map((widget) => widget.id));
+    const missingId = widgetIds.find((widgetId) => !existingIds.has(widgetId));
+    if (missingId !== undefined) {
+      throw new Error(`Dashboard widget with id '${missingId}' not found`);
+    }
+  }
+
+  async function createDashboardPage(name) {
+    return actualApi.createDashboardPage(name);
+  }
+
+  async function renameDashboardPage(pageId, name) {
+    await requireDashboardPage(pageId);
+    return actualApi.renameDashboardPage(pageId, name);
+  }
+
+  async function deleteDashboardPage(pageId) {
+    const pages = await requireDashboardPage(pageId);
+    if (pages.length <= 1) {
+      throw new Error('Cannot delete the last dashboard page');
+    }
+    return actualApi.deleteDashboardPage(pageId);
+  }
+
+  async function resetDashboard(pageId) {
+    await requireDashboardPage(pageId);
+    return actualApi.resetDashboard(pageId);
+  }
+
+  async function addDashboardWidget(widget) {
+    await requireDashboardPage(widget.dashboard_page_id);
+    return actualApi.addDashboardWidget(widget);
+  }
+
+  async function updateDashboardWidget(widget) {
+    await requireDashboardWidgets([widget.id]);
+    if (widget.dashboard_page_id !== undefined) {
+      await requireDashboardPage(widget.dashboard_page_id);
+    }
+    return actualApi.updateDashboardWidget(widget);
+  }
+
+  async function updateDashboard(widgets) {
+    await requireDashboardWidgets(widgets.map((widget) => widget.id));
+    for (const widget of widgets) {
+      if (widget.dashboard_page_id !== undefined) {
+        await requireDashboardPage(widget.dashboard_page_id);
+      }
+    }
+    return actualApi.updateDashboard(widgets);
+  }
+
+  async function removeDashboardWidget(widgetId) {
+    await requireDashboardWidgets([widgetId]);
+    return actualApi.removeDashboardWidget(widgetId);
+  }
+
+  async function copyDashboardWidget(widgetId, targetDashboardPageId) {
+    await requireDashboardWidgets([widgetId]);
+    await requireDashboardPage(targetDashboardPageId);
+    return actualApi.copyDashboardWidget(widgetId, targetDashboardPageId);
+  }
+
   async function shutdown() {
     actualApi.shutdown();
   }
@@ -605,6 +690,18 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     setScheduleNotes: setScheduleNotes,
     exportData: exportData,
     runQuery: runQuery,
+    getScheduleDates: getScheduleDates,
+    getDashboardPages: getDashboardPages,
+    createDashboardPage: createDashboardPage,
+    renameDashboardPage: renameDashboardPage,
+    deleteDashboardPage: deleteDashboardPage,
+    resetDashboard: resetDashboard,
+    getDashboardWidgets: getDashboardWidgets,
+    addDashboardWidget: addDashboardWidget,
+    updateDashboardWidget: updateDashboardWidget,
+    updateDashboard: updateDashboard,
+    removeDashboardWidget: removeDashboardWidget,
+    copyDashboardWidget: copyDashboardWidget,
     shutdown: shutdown,
   };
 }

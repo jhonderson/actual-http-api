@@ -1328,4 +1328,32 @@ describe('Budget Module', () => {
       expect(result).toEqual([]);
     });
   });
+
+  describe('Dashboards', () => {
+    let budget;
+
+    beforeEach(async () => {
+      Object.assign(mockActualApi, {
+        getDashboardPages: jest.fn().mockResolvedValue([{ id: 'p1' }]),
+        getDashboardWidgets: jest.fn().mockResolvedValue([{ id: 'w1' }]),
+        renameDashboardPage: jest.fn(),
+        deleteDashboardPage: jest.fn(),
+        updateDashboardWidget: jest.fn(),
+      });
+      getActualApiClient.mockResolvedValue(mockActualApi);
+      budget = await Budget('sync-id');
+    });
+
+    it('should not write to unknown dashboard pages or widgets', async () => {
+      await expect(budget.renameDashboardPage('nope', 'x')).rejects.toThrow('not found');
+      await expect(budget.updateDashboardWidget({ id: 'nope' })).rejects.toThrow('not found');
+      expect(mockActualApi.renameDashboardPage).not.toHaveBeenCalled();
+      expect(mockActualApi.updateDashboardWidget).not.toHaveBeenCalled();
+    });
+
+    it('should not delete the last dashboard page', async () => {
+      await expect(budget.deleteDashboardPage('p1')).rejects.toThrow('Cannot delete the last dashboard page');
+      expect(mockActualApi.deleteDashboardPage).not.toHaveBeenCalled();
+    });
+  });
 });

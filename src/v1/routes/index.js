@@ -42,6 +42,7 @@ require('./run-query')(router);
 require('./tags')(router);
 require('./notes')(router);
 require('./utils')(router);
+require('./dashboards')(router);
 
 router.use(errorHandler);
 
