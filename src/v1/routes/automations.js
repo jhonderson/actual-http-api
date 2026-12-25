@@ -47,7 +47,7 @@ module.exports = (router) => {
    * /budgets/{budgetSyncId}/categories/{categoryId}/automations:
    *   get:
    *     summary: Returns the automations of a category
-   *     description: "Requires an @actual-app/api release with automation support, otherwise responds 501. Expense categories only."
+   *     description: "Expense categories only."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -75,11 +75,9 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   *   put:
+     *   put:
    *     summary: Replaces the automations of a category
-   *     description: "Replaces the whole list, an empty list removes them all. Removes the template and cleanup lines from the category note. Requires an @actual-app/api release with automation support, otherwise responds 501. Expense categories only."
+   *     description: "Replaces the whole list, an empty list removes them all. Removes the template and cleanup lines from the category note. Expense categories only."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -113,9 +111,7 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   */
+     */
   router.get('/budgets/:budgetSyncId/categories/:categoryId/automations', async (req, res, next) => {
     try {
       res.json({ 'data': await res.locals.budget.getCategoryAutomations(req.params.categoryId) });
@@ -142,7 +138,7 @@ module.exports = (router) => {
    * /budgets/{budgetSyncId}/categories/{categoryId}/automation-cleanup:
    *   get:
    *     summary: Returns the cleanup roles of a category
-   *     description: "Requires an @actual-app/api release with automation support, otherwise responds 501. Expense categories only."
+   *     description: "Expense categories only."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -170,11 +166,9 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   *   put:
+     *   put:
    *     summary: Replaces the cleanup roles of a category
-   *     description: "Replaces the whole list, an empty list removes them all. The category must already use automations. Requires an @actual-app/api release with automation support, otherwise responds 501. Expense categories only."
+   *     description: "Replaces the whole list, an empty list removes them all. The category must already use automations. Expense categories only."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -208,9 +202,7 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   */
+     */
   router.get('/budgets/:budgetSyncId/categories/:categoryId/automation-cleanup', async (req, res, next) => {
     try {
       res.json({ 'data': await res.locals.budget.getCategoryAutomationCleanup(req.params.categoryId) });
@@ -237,7 +229,6 @@ module.exports = (router) => {
    * /budgets/{budgetSyncId}/automation-cleanup-groups:
    *   get:
    *     summary: Returns all cleanup groups
-   *     description: "Requires an @actual-app/api release with automation support, otherwise responds 501."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -262,11 +253,9 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   *   post:
+     *   post:
    *     summary: Creates a cleanup group
-   *     description: "Returns the id of the existing group when one has the same name. Requires an @actual-app/api release with automation support, otherwise responds 501."
+   *     description: "Returns the id of the existing group when one has the same name."
    *     tags: [Automations]
    *     security:
    *       - apiKey: []
@@ -302,9 +291,7 @@ module.exports = (router) => {
    *         $ref: '#/components/responses/404'
    *       '500':
    *         $ref: '#/components/responses/500'
-   *       '501':
-   *         $ref: '#/components/responses/501'
-   */
+     */
   router.get('/budgets/:budgetSyncId/automation-cleanup-groups', async (req, res, next) => {
     try {
       res.json({ 'data': await res.locals.budget.getAutomationCleanupGroups() });

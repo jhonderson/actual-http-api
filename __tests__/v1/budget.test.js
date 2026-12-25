@@ -1344,10 +1344,6 @@ describe('Budget Module', () => {
       budget = await Budget('sync-id');
     });
 
-    it('should fail when the library lacks automations', async () => {
-      await expect(budget.getCategoryAutomations('cat1')).rejects.toThrow('not supported by the installed version');
-    });
-
     it('should call the library automations when available', async () => {
       mockActualApi.getCategoryAutomations = jest.fn().mockResolvedValue([]);
       await budget.getCategoryAutomations('cat1');

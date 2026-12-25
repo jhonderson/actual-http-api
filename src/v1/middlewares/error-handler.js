@@ -43,8 +43,6 @@ const errorHandler = (err, req, res, next) => {
     || err.message.includes('not-ynab5')
   ) {
     clientError(res, 400, err, err.message);
-  } else if (err.message.includes('is not supported by the installed version')) {
-    clientError(res, 501, err, err.message);
   } else if (err.message.includes('could not be uploaded to the Actual server')) {
     serverError(res, err, err.message);
   } else {

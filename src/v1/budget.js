@@ -481,36 +481,28 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return actualApi.updateNote(`schedule-${scheduleId}`, note);
   }
 
-  // Automations are only available in newer @actual-app/api releases than some installs have
-  function requireApiMethod(name) {
-    if (typeof actualApi[name] !== 'function') {
-      throw new Error(`${name} is not supported by the installed version of @actual-app/api`);
-    }
-    return actualApi[name];
-  }
-
   async function getCategoryAutomations(categoryId) {
-    return requireApiMethod('getCategoryAutomations')(categoryId);
+    return actualApi.getCategoryAutomations(categoryId);
   }
 
   async function setCategoryAutomations(categoryId, automations) {
-    return requireApiMethod('setCategoryAutomations')(categoryId, automations);
+    return actualApi.setCategoryAutomations(categoryId, automations);
   }
 
   async function getCategoryAutomationCleanup(categoryId) {
-    return requireApiMethod('getCategoryAutomationCleanup')(categoryId);
+    return actualApi.getCategoryAutomationCleanup(categoryId);
   }
 
   async function setCategoryAutomationCleanup(categoryId, cleanup) {
-    return requireApiMethod('setCategoryAutomationCleanup')(categoryId, cleanup);
+    return actualApi.setCategoryAutomationCleanup(categoryId, cleanup);
   }
 
   async function getAutomationCleanupGroups() {
-    return requireApiMethod('getAutomationCleanupGroups')();
+    return actualApi.getAutomationCleanupGroups();
   }
 
   async function createAutomationCleanupGroup(name) {
-    return requireApiMethod('createAutomationCleanupGroup')(name);
+    return actualApi.createAutomationCleanupGroup(name);
   }
 
   async function getScheduleDates(date, options) {

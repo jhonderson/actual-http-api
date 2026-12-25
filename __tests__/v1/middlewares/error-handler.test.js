@@ -191,7 +191,6 @@ describe('Error Handler Middleware', () => {
     it.each([
       ['category-automations-get: category "c1" does not exist', 404],
       ['category-automations-set: a refill needs a limit', 400],
-      ['getCategoryAutomations is not supported by the installed version of @actual-app/api', 501],
     ])('should map "%s" to %i', (message, status) => {
       errorHandler(new Error(message), req, res, next);
 
