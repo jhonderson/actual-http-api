@@ -481,11 +481,6 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     return actualApi.updateNote(`schedule-${scheduleId}`, note);
   }
 
-  // Errors raised here carry the HTTP status the route should answer with
-  function httpError(status, message) {
-    return Object.assign(new Error(message), { status });
-  }
-
   async function getScheduleDates(date, options) {
     return actualApi.getScheduleDates(date, options);
   }
@@ -502,7 +497,7 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
   async function requireDashboardPage(pageId) {
     const pages = await getDashboardPages();
     if (!pages.some((page) => page.id === pageId)) {
-      throw httpError(404, `Dashboard page with id '${pageId}' not found`);
+      throw new Error(`Dashboard page with id '${pageId}' not found`);
     }
     return pages;
   }
@@ -511,7 +506,7 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     const existingIds = new Set((await getDashboardWidgets()).map((widget) => widget.id));
     const missingId = widgetIds.find((widgetId) => !existingIds.has(widgetId));
     if (missingId !== undefined) {
-      throw httpError(404, `Dashboard widget with id '${missingId}' not found`);
+      throw new Error(`Dashboard widget with id '${missingId}' not found`);
     }
   }
 
@@ -527,7 +522,7 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
   async function deleteDashboardPage(pageId) {
     const pages = await requireDashboardPage(pageId);
     if (pages.length <= 1) {
-      throw httpError(400, 'Cannot delete the last dashboard page');
+      throw new Error('Cannot delete the last dashboard page');
     }
     return actualApi.deleteDashboardPage(pageId);
   }
@@ -569,34 +564,6 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     await requireDashboardWidgets([widgetId]);
     await requireDashboardPage(targetDashboardPageId);
     return actualApi.copyDashboardWidget(widgetId, targetDashboardPageId);
-  }
-
-  async function sync() {
-    return actualApi.sync();
-  }
-
-  // A batch is not a transaction: whatever was written before a failure stays written.
-  // Everything that can be checked is therefore checked before the first write.
-  async function batchUpdateMonthCategories(updates) {
-    const months = new Set(await getMonths());
-    const categories = new Map((await getCategories()).map((category) => [category.id, category]));
-    updates.forEach(({ month, categoryId, carryover }, index) => {
-      if (!months.has(month)) {
-        throw httpError(404, `updates[${index}]: budget month '${month}' not found`);
-      }
-      const category = categories.get(categoryId);
-      if (!category) {
-        throw httpError(404, `updates[${index}]: category with id '${categoryId}' not found`);
-      }
-      if (carryover !== undefined && category.is_income) {
-        throw httpError(400, `updates[${index}]: carryover cannot be set on an income category`);
-      }
-    });
-    return actualApi.batchBudgetUpdates(async () => {
-      for (const { month, categoryId, budgeted, carryover } of updates) {
-        await updateMonthCategory(month, categoryId, { budgeted, carryover });
-      }
-    });
   }
 
   async function shutdown() {
@@ -735,8 +702,6 @@ async function Budget(budgetSyncId, budgetEncryptionPassword) {
     updateDashboard: updateDashboard,
     removeDashboardWidget: removeDashboardWidget,
     copyDashboardWidget: copyDashboardWidget,
-    sync: sync,
-    batchUpdateMonthCategories: batchUpdateMonthCategories,
     shutdown: shutdown,
   };
 }

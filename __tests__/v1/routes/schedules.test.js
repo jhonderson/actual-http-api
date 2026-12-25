@@ -381,7 +381,7 @@ describe('Schedules Routes', () => {
 
       await handler(mockReq, mockRes, mockNext);
 
-      expect(mockRes.status).toHaveBeenCalledWith(400);
+      expect(mockNext).toHaveBeenCalledWith(expect.any(Error));
       expect(mockBudget.getScheduleDates).not.toHaveBeenCalled();
     });
 
@@ -397,20 +397,6 @@ describe('Schedules Routes', () => {
       await handler(mockReq, mockRes, mockNext);
 
       expect(mockNext).toHaveBeenCalledWith(error);
-    });
-
-    it('should return 400 for library validation errors', async () => {
-      const schedulesModule = require('../../../src/v1/routes/schedules');
-      schedulesModule(mockRouter);
-
-      const handler = handlers['POST /budgets/:budgetSyncId/schedules/dates'];
-      mockReq.body = { date: '2027-01-01', count: 1 };
-      mockBudget.getScheduleDates.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 
@@ -455,22 +441,6 @@ describe('Schedules Routes', () => {
 
       expect(mockNext).toHaveBeenCalledWith(error);
     });
-
-    it('should return 400 for library validation errors', async () => {
-      const schedulesModule = require('../../../src/v1/routes/schedules');
-      schedulesModule(mockRouter);
-
-      const handler = handlers['GET /budgets/:budgetSyncId/schedules/:scheduleId/dates'];
-      mockReq.params = { scheduleId: 'schedule1' };
-      mockReq.query = { count: '2', end: '2027-12-31' };
-      mockBudget.getScheduleDates.mockRejectedValueOnce({ type: 'APIError', message: 'a refill needs a limit' });
-
-      await handler(mockReq, mockRes, mockNext);
-
-      expect(mockRes.status).toHaveBeenCalledWith(400);
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
     it('should handle not found schedule', async () => {
       const schedulesModule = require('../../../src/v1/routes/schedules');
       schedulesModule(mockRouter);

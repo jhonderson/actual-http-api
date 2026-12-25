@@ -1,5 +1,3 @@
-const { handleRouteError, badRequest } = require('./route-errors');
-
 // The library stores any type it is given, so unknown ones are rejected here
 const WIDGET_TYPES = [
   'net-worth-card', 'cash-flow-card', 'spending-card', 'crossover-card', 'budget-analysis-card',
@@ -132,19 +130,16 @@ module.exports = (router) => {
     try {
       res.json({ 'data': await res.locals.budget.getDashboardPages() });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
   router.post('/budgets/:budgetSyncId/dashboard-pages', async (req, res, next) => {
     try {
-      const { name } = req.body || {};
-      if (typeof name !== 'string' || !name.trim()) {
-        throw badRequest('name is required');
-      }
-      res.json({ 'data': await res.locals.budget.createDashboardPage(name) });
+      validatePageName(req.body?.name);
+      res.json({ 'data': await res.locals.budget.createDashboardPage(req.body.name) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -210,14 +205,11 @@ module.exports = (router) => {
    */
   router.patch('/budgets/:budgetSyncId/dashboard-pages/:pageId', async (req, res, next) => {
     try {
-      const { name } = req.body || {};
-      if (typeof name !== 'string' || !name.trim()) {
-        throw badRequest('name is required');
-      }
-      await res.locals.budget.renameDashboardPage(req.params.pageId, name);
+      validatePageName(req.body?.name);
+      await res.locals.budget.renameDashboardPage(req.params.pageId, req.body.name);
       res.json({ 'message': 'Dashboard page renamed' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -226,7 +218,7 @@ module.exports = (router) => {
       await res.locals.budget.deleteDashboardPage(req.params.pageId);
       res.json({ 'message': 'Dashboard page deleted' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -262,7 +254,7 @@ module.exports = (router) => {
       await res.locals.budget.resetDashboard(req.params.pageId);
       res.json({ 'message': 'Dashboard page reset' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -374,7 +366,7 @@ module.exports = (router) => {
     try {
       res.json({ 'data': await res.locals.budget.getDashboardWidgets(req.query.pageId) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -385,7 +377,7 @@ module.exports = (router) => {
       await res.locals.budget.addDashboardWidget(widget);
       res.json({ 'message': 'Dashboard widget added' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -393,13 +385,13 @@ module.exports = (router) => {
     try {
       const { widgets } = req.body || {};
       if (!Array.isArray(widgets) || !widgets.length || !widgets.every((widget) => widget?.id)) {
-        throw badRequest('widgets is required and every widget must have an id');
+        throw new Error('widgets is required and every widget must have an id');
       }
       widgets.forEach(validateWidgetType);
       await res.locals.budget.updateDashboard(widgets);
       res.json({ 'message': 'Dashboard widgets updated' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -466,13 +458,13 @@ module.exports = (router) => {
     try {
       const { widget } = req.body || {};
       if (!widget || typeof widget !== 'object' || Array.isArray(widget)) {
-        throw badRequest('widget is required');
+        throw new Error('widget is required');
       }
       validateWidgetType(widget);
       await res.locals.budget.updateDashboardWidget({ ...widget, id: req.params.widgetId });
       res.json({ 'message': 'Dashboard widget updated' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -481,7 +473,7 @@ module.exports = (router) => {
       await res.locals.budget.removeDashboardWidget(req.params.widgetId);
       res.json({ 'message': 'Dashboard widget removed' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -526,31 +518,37 @@ module.exports = (router) => {
     try {
       const { targetDashboardPageId } = req.body || {};
       if (!targetDashboardPageId) {
-        throw badRequest('targetDashboardPageId is required');
+        throw new Error('targetDashboardPageId is required');
       }
       await res.locals.budget.copyDashboardWidget(req.params.widgetId, targetDashboardPageId);
       res.json({ 'message': 'Dashboard widget copied' });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 };
 
+function validatePageName(name) {
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new Error('name is required');
+  }
+}
+
 function validateWidgetType({ type }) {
   if (type !== undefined && !WIDGET_TYPES.includes(type)) {
-    throw badRequest(`widget type must be one of: ${WIDGET_TYPES.join(', ')}`);
+    throw new Error(`widget type must be one of: ${WIDGET_TYPES.join(', ')}`);
   }
 }
 
 function validateNewWidget(widget) {
   if (!widget || !widget.dashboard_page_id || !widget.type) {
-    throw badRequest('widget with dashboard_page_id and type is required');
+    throw new Error('widget with dashboard_page_id and type is required');
   }
   validateWidgetType(widget);
   if (!Number.isInteger(widget.width) || !Number.isInteger(widget.height)) {
-    throw badRequest('widget width and height are required and must be integers');
+    throw new Error('widget width and height are required and must be integers');
   }
   if ((widget.x === undefined) !== (widget.y === undefined)) {
-    throw badRequest('widget x and y must be sent together or not at all');
+    throw new Error('widget x and y must be sent together or not at all');
   }
 }

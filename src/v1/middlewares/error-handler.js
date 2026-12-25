@@ -27,6 +27,10 @@ const errorHandler = (err, req, res, next) => {
     || err.message.includes('does not exist on table')
     || err.message.includes('convert to integer')
     || err.message.includes('must be')
+    || err.message.includes('Cannot delete the last dashboard page')
+    || err.message.includes('Cannot expand schedule date')
+    || err.message.includes('Invalid start date')
+    || err.message.includes('Invalid end date')
     // Errors the Actual library reports for an unusable uploaded budget file
     || err.message.includes('not-zip-file')
     || err.message.includes('invalid-zip-file')

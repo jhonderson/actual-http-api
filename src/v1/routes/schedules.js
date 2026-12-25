@@ -1,6 +1,4 @@
 const { validatePaginationParameters, paginate } = require('../../utils/utils');
-const { handleRouteError, badRequest } = require('./route-errors');
-
 /**
  * @swagger
  * tags:
@@ -467,11 +465,11 @@ module.exports = (router) => {
     try {
       const { date, start, end, count } = req.body || {};
       if (!date) {
-        throw badRequest('date is required');
+        throw new Error('date is required');
       }
       res.json({ 'data': await res.locals.budget.getScheduleDates(date, { start, end, count }) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 
@@ -541,7 +539,7 @@ module.exports = (router) => {
         count: count === undefined ? undefined : Number(count),
       }) });
     } catch (err) {
-      handleRouteError(err, res, next);
+      next(err);
     }
   });
 };

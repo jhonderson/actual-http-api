@@ -1329,7 +1329,7 @@ describe('Budget Module', () => {
     });
   });
 
-  describe('Dashboards and batch updates', () => {
+  describe('Dashboards', () => {
     let budget;
 
     beforeEach(async () => {
@@ -1339,38 +1339,21 @@ describe('Budget Module', () => {
         renameDashboardPage: jest.fn(),
         deleteDashboardPage: jest.fn(),
         updateDashboardWidget: jest.fn(),
-        getBudgetMonths: jest.fn().mockResolvedValue(['2027-01']),
-        getCategories: jest.fn().mockResolvedValue([{ id: 'cat1' }, { id: 'inc1', is_income: true }]),
       });
       getActualApiClient.mockResolvedValue(mockActualApi);
       budget = await Budget('sync-id');
     });
 
     it('should not write to unknown dashboard pages or widgets', async () => {
-      await expect(budget.renameDashboardPage('nope', 'x')).rejects.toMatchObject({ status: 404 });
-      await expect(budget.updateDashboardWidget({ id: 'nope' })).rejects.toMatchObject({ status: 404 });
+      await expect(budget.renameDashboardPage('nope', 'x')).rejects.toThrow('not found');
+      await expect(budget.updateDashboardWidget({ id: 'nope' })).rejects.toThrow('not found');
       expect(mockActualApi.renameDashboardPage).not.toHaveBeenCalled();
       expect(mockActualApi.updateDashboardWidget).not.toHaveBeenCalled();
     });
 
     it('should not delete the last dashboard page', async () => {
-      await expect(budget.deleteDashboardPage('p1')).rejects.toMatchObject({ status: 400 });
+      await expect(budget.deleteDashboardPage('p1')).rejects.toThrow('Cannot delete the last dashboard page');
       expect(mockActualApi.deleteDashboardPage).not.toHaveBeenCalled();
-    });
-
-    it('should apply batch updates', async () => {
-      await budget.batchUpdateMonthCategories([{ month: '2027-01', categoryId: 'cat1', budgeted: 5 }]);
-      expect(mockActualApi.setBudgetAmount).toHaveBeenCalledWith('2027-01', 'cat1', 5);
-    });
-
-    it.each([
-      [{ month: '2000-01', categoryId: 'cat1', budgeted: 1 }, 404],
-      [{ month: '2027-01', categoryId: 'nope', budgeted: 1 }, 404],
-      [{ month: '2027-01', categoryId: 'inc1', carryover: true }, 400],
-    ])('should write nothing when the batch contains %o', async (badUpdate, status) => {
-      const updates = [{ month: '2027-01', categoryId: 'cat1', budgeted: 5 }, badUpdate];
-      await expect(budget.batchUpdateMonthCategories(updates)).rejects.toMatchObject({ status });
-      expect(mockActualApi.setBudgetAmount).not.toHaveBeenCalled();
     });
   });
 });
