@@ -1,21 +1,55 @@
 
+const CHECK_URL_MESSAGE = 'Error accessing Actual Server, check Actual Server url';
+const CHECK_CREDENTIALS_MESSAGE = 'Error accessing Actual Server, check Actual Server password or session token';
+
+// Stable codes the Actual library sets on common connection and download failures, see
+// https://actualbudget.org/docs/api/#handling-errors. When there is no message here the
+// library's own message is returned.
+const LIBRARY_ERRORS = new Map([
+  ['network-failure', { status: 500, message: CHECK_URL_MESSAGE }],
+  ['network', { status: 500, message: CHECK_URL_MESSAGE }],
+  ['invalid-password', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
+  ['token-expired', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
+  ['unauthorized', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
+  ['budget-not-found', { status: 404 }],
+  ['missing-key', { status: 400, message: 'The budget is encrypted, the budget-encryption-password header is required' }],
+  ['decrypt-failure', { status: 400, message: 'Unable to decrypt the budget, check the budget-encryption-password header' }],
+  ['old-key-style', { status: 500 }],
+  ['unsupported-key', { status: 500 }],
+  ['out-of-sync-migrations', { status: 500 }],
+  ['out-of-sync', { status: 500 }],
+]);
+
+function errorBody(error, message) {
+  return LIBRARY_ERRORS.has(error.code)
+    ? { "error": message, "code": error.code }
+    : { "error": message };
+}
+
 function clientError(res, status, error, message) {
   console.log(message, error);
-  res.status(status).json({"error": message});
+  res.status(status).json(errorBody(error, message));
 }
 
 function serverError(res, error, message) {
   console.error(message, error);
-  res.status(500).json({"error": message});
+  res.status(500).json(errorBody(error, message));
 }
 
 const errorHandler = (err, req, res, next) => {
   if (err.type == 'PostError'
     && (err.message.includes('Not Allowed')
       || err.message.includes('network-failure'))) {
-    serverError(res, err, 'Error accessing Actual Server, check Actual Server url');
+    serverError(res, err, CHECK_URL_MESSAGE);
   } else if (err.message.includes('Could not get remote files')) {
     serverError(res, err, 'Error accessing Actual Server, check Actual Server password');
+  } else if (LIBRARY_ERRORS.has(err.code)) {
+    const { status, message = err.message } = LIBRARY_ERRORS.get(err.code);
+    if (status >= 500) {
+      serverError(res, err, message);
+    } else {
+      clientError(res, status, err, message);
+    }
   } else if (err.message.includes('not found')
     || err.message.includes('Not found')
     || err.message.includes('No budget')
