@@ -72,6 +72,28 @@ const { isEmpty, formatDateToISOString, parseBoolean } = require('../../utils/ut
   *           description: Balance last reported by the bank (only included when include_bank_balance=true, null for accounts with no bank-reported balance)
   *     Amount:
   *       type: integer
+  *     BankSyncResult:
+  *       required:
+  *         - newTransactions
+  *         - matchedTransactions
+  *         - updatedAccounts
+  *       type: object
+  *       properties:
+  *         newTransactions:
+  *           type: array
+  *           description: Ids of the transactions the sync added
+  *           items:
+  *             type: string
+  *         matchedTransactions:
+  *           type: array
+  *           description: Ids of the existing transactions the sync updated
+  *           items:
+  *             type: string
+  *         updatedAccounts:
+  *           type: array
+  *           description: Ids of the accounts the sync added transactions to
+  *           items:
+  *             type: string
   */
 
 module.exports = (router) => {
@@ -635,20 +657,32 @@ module.exports = (router) => {
    *       - $ref: '#/components/parameters/budgetEncryptionPassword'
    *     responses:
    *       '200':
-   *         description: Bank sync started
+   *         description: Bank sync finished. All the lists are empty when there was nothing new
    *         content:
    *           application/json:
    *             schema:
-   *               $ref: '#/components/schemas/GeneralResponseMessage'
+   *               required:
+   *                 - message
+   *                 - data
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 data:
+   *                   $ref: '#/components/schemas/BankSyncResult'
    *               examples:
    *                 - message: Bank sync started
+   *                   data:
+   *                     newTransactions: ['9e5b1c0a-4c55-4a3e-8f0b-0a9f6f2f8a11']
+   *                     matchedTransactions: []
+   *                     updatedAccounts: ['729cb492-4eab-468b-9522-75d455cded22']
    *       '500':
    *         $ref: '#/components/responses/500'
    */
   router.post('/budgets/:budgetSyncId/accounts/:accountId/banksync', async (req, res, next) => {
     try {
-      await res.locals.budget.runBankSync(req.params.accountId);
-      res.json({ message: 'Bank sync started' });
+      const data = await res.locals.budget.runBankSync(req.params.accountId);
+      res.json({ message: 'Bank sync started', data });
     } catch(err) {
       next(err);
     }
@@ -667,20 +701,32 @@ module.exports = (router) => {
    *       - $ref: '#/components/parameters/budgetEncryptionPassword'
    *     responses:
    *       '200':
-   *         description: Bank sync started
+   *         description: Bank sync finished. All the lists are empty when there was nothing new
    *         content:
    *           application/json:
    *             schema:
-   *               $ref: '#/components/schemas/GeneralResponseMessage'
+   *               required:
+   *                 - message
+   *                 - data
+   *               type: object
+   *               properties:
+   *                 message:
+   *                   type: string
+   *                 data:
+   *                   $ref: '#/components/schemas/BankSyncResult'
    *               examples:
    *                 - message: Bank sync started
+   *                   data:
+   *                     newTransactions: ['9e5b1c0a-4c55-4a3e-8f0b-0a9f6f2f8a11']
+   *                     matchedTransactions: []
+   *                     updatedAccounts: ['729cb492-4eab-468b-9522-75d455cded22']
    *       '500':
    *         $ref: '#/components/responses/500'
    */
   router.post('/budgets/:budgetSyncId/accounts/banksync', async (req, res, next) => {
     try {
-      await res.locals.budget.runBankSync();
-      res.json({ message: 'Bank sync started' });    
+      const data = await res.locals.budget.runBankSync();
+      res.json({ message: 'Bank sync started', data });
     } catch(err) {
       next(err);
     }
