@@ -2,6 +2,7 @@ const { config } = require('../config/config');
 const { createDirIfDoesNotExist } = require('../utils/utils');
 
 let actualApi;
+let pendingInitialization;
 let idleTimer;
 
 function getActualDataDir() {
@@ -10,16 +11,18 @@ function getActualDataDir() {
 }
 
 async function initializeActualApiClient() {
-  actualApi = require('@actual-app/api');
+  const client = require('@actual-app/api');
   // A session token (or an Actual API key) signs in without the password; otherwise use the server password.
   const credentials = config.actual.serverSessionToken
     ? { sessionToken: config.actual.serverSessionToken }
     : { password: config.actual.serverPassword };
-  await actualApi.init({
+  await client.init({
       dataDir: getActualDataDir(),
       serverURL: config.actual.serverUrl,
       ...credentials,
   });
+  // Kept only once it is signed in, so after a failure the next request tries again
+  actualApi = client;
   console.log('Actual api client initialized successfully');
 }
 
@@ -34,7 +37,11 @@ exports.getActualDataDir = () => getActualDataDir();
 
 exports.getActualApiClient = async () => {
   if (!actualApi) {
-    await initializeActualApiClient();
+    // Requests that arrive while the client is starting wait for the same initialization
+    pendingInitialization ??= initializeActualApiClient().finally(() => {
+      pendingInitialization = null;
+    });
+    await pendingInitialization;
   }
   // The client is shut down only after a period with no requests, so a long run of requests
   // is never cut off half-way. Each request already syncs the open budget with the server.

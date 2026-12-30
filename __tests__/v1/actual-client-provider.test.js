@@ -143,6 +143,49 @@ describe('Actual Client Provider', () => {
     });
   });
 
+  describe('failed or concurrent initialization', () => {
+    let mockActualApi;
+
+    beforeEach(() => {
+      const fs = require('fs');
+      fs.existsSync = jest.fn().mockReturnValue(true);
+      mockActualApi = {
+        init: jest.fn().mockResolvedValue(undefined),
+        shutdown: jest.fn().mockResolvedValue(undefined),
+      };
+      jest.doMock('@actual-app/api', () => mockActualApi);
+    });
+
+    it('should initialize again on the next call after a failure', async () => {
+      mockActualApi.init.mockRejectedValueOnce(new Error('Authentication failed: network-failure'));
+
+      await expect(provider.getActualApiClient()).rejects.toThrow('network-failure');
+      await expect(provider.getActualApiClient()).resolves.toBe(mockActualApi);
+
+      expect(mockActualApi.init).toHaveBeenCalledTimes(2);
+    });
+
+    it('should share one initialization between concurrent calls', async () => {
+      let finishInit;
+      mockActualApi.init.mockReturnValueOnce(new Promise((resolve) => { finishInit = resolve; }));
+
+      const calls = Promise.all([provider.getActualApiClient(), provider.getActualApiClient()]);
+      finishInit();
+
+      expect(await calls).toEqual([mockActualApi, mockActualApi]);
+      expect(mockActualApi.init).toHaveBeenCalledTimes(1);
+    });
+
+    it('should reject every concurrent call when the initialization fails', async () => {
+      mockActualApi.init.mockRejectedValueOnce(new Error('network-failure'));
+
+      const results = await Promise.allSettled([provider.getActualApiClient(), provider.getActualApiClient()]);
+
+      expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected']);
+      expect(mockActualApi.init).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('idle timeout', () => {
     const MINUTE = 60 * 1000;
     let mockActualApi;
