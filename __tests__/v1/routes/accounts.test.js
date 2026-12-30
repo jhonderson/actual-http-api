@@ -83,7 +83,11 @@ describe('Accounts Routes', () => {
       deleteAccount: jest.fn().mockResolvedValue(undefined),
       closeAccount: jest.fn().mockResolvedValue(undefined),
       reopenAccount: jest.fn().mockResolvedValue(undefined),
-      runBankSync: jest.fn().mockResolvedValue(undefined),
+      runBankSync: jest.fn().mockResolvedValue({
+        newTransactions: ['txn1'],
+        matchedTransactions: ['txn2'],
+        updatedAccounts: ['acc1'],
+      }),
       // Actual-QL helpers used by the new balancehistory implementation
       q: jest.fn().mockReturnValue(aqBuilder),
       runQuery: jest.fn(),
@@ -924,6 +928,11 @@ describe('Accounts Routes', () => {
       expect(mockBudget.runBankSync).toHaveBeenCalledWith('acc1');
       expect(mockRes.json).toHaveBeenCalledWith({
         message: 'Bank sync started',
+        data: {
+          newTransactions: ['txn1'],
+          matchedTransactions: ['txn2'],
+          updatedAccounts: ['acc1'],
+        },
       });
     });
 
@@ -964,6 +973,11 @@ describe('Accounts Routes', () => {
       expect(mockBudget.runBankSync).toHaveBeenCalledWith();
       expect(mockRes.json).toHaveBeenCalledWith({
         message: 'Bank sync started',
+        data: {
+          newTransactions: ['txn1'],
+          matchedTransactions: ['txn2'],
+          updatedAccounts: ['acc1'],
+        },
       });
     });
 
