@@ -196,5 +196,50 @@ describe('Error Handler Middleware', () => {
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith({ error: err.message });
     });
+
+    describe('Actual library error codes', () => {
+      const checkUrl = 'Error accessing Actual Server, check Actual Server url';
+      const checkCredentials = 'Error accessing Actual Server, check Actual Server password or session token';
+      const withCode = (code, message = 'library message') => Object.assign(new Error(message), { code });
+
+      it.each([
+        ['network-failure', 500, checkUrl],
+        ['network', 500, checkUrl],
+        ['invalid-password', 500, checkCredentials],
+        ['token-expired', 500, checkCredentials],
+        ['unauthorized', 500, checkCredentials],
+        ['budget-not-found', 404, 'library message'],
+        ['missing-key', 400, 'The budget is encrypted, the budget-encryption-password header is required'],
+        ['decrypt-failure', 400, 'Unable to decrypt the budget, check the budget-encryption-password header'],
+        ['old-key-style', 500, 'library message'],
+        ['unsupported-key', 500, 'library message'],
+        ['out-of-sync-migrations', 500, 'library message'],
+        ['out-of-sync', 500, 'library message'],
+      ])('should map %s to %i and return the code', (code, status, message) => {
+        errorHandler(withCode(code), req, res, next);
+
+        expect(res.status).toHaveBeenCalledWith(status);
+        expect(res.json).toHaveBeenCalledWith({ error: message, code });
+      });
+
+      it('should keep the message for unavailable remote files and add the code', () => {
+        errorHandler(withCode('network-failure', 'Could not get remote files'), req, res, next);
+
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+          error: 'Error accessing Actual Server, check Actual Server password',
+          code: 'network-failure',
+        });
+      });
+
+      it.each(['ENOENT', 'SQLITE_ERROR', 'constructor'])('should not return the undocumented code %s', (code) => {
+        errorHandler(withCode(code), req, res, next);
+
+        expect(res.status).toHaveBeenCalledWith(500);
+        expect(res.json).toHaveBeenCalledWith({
+          error: 'Unknown error while interacting with Actual Api. See server logs for more information',
+        });
+      });
+    });
   });
 });

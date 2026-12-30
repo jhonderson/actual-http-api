@@ -72,6 +72,9 @@ module.exports = router;
  *      properties:
  *        error:
  *          type: string
+ *        code:
+ *          type: string
+ *          description: Only present for common connection, sign in and encryption failures. See [the list of codes](https://actualbudget.org/docs/api/#handling-errors)
  *     GeneralResponseMessage:
  *      type: object
  *      properties:
