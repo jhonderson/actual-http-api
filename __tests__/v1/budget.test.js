@@ -918,6 +918,13 @@ describe('Budget Module', () => {
       await budget.runBankSync('acc1');
       expect(mockActualApi.runBankSync).toHaveBeenCalledWith({ accountId: 'acc1' });
     });
+
+    it('should return what the bank sync did', async () => {
+      const result = { newTransactions: ['txn1'], matchedTransactions: [], updatedAccounts: ['acc1'] };
+      mockActualApi.runBankSync.mockResolvedValueOnce(result);
+
+      expect(await budget.runBankSync('acc1')).toEqual(result);
+    });
   });
 
   describe('Rules Management', () => {
