@@ -188,6 +188,16 @@ describe('Error Handler Middleware', () => {
       expect(res.json).toHaveBeenCalledWith({ error: message });
     });
 
+    it.each([
+      ['category-automations-get: category "c1" does not exist', 404],
+      ['category-automations-set: a refill needs a limit', 400],
+    ])('should map "%s" to %i', (message, status) => {
+      errorHandler(new Error(message), req, res, next);
+
+      expect(res.status).toHaveBeenCalledWith(status);
+      expect(res.json).toHaveBeenCalledWith({ error: message });
+    });
+
     it('should keep the message when an import cannot be uploaded to the server', () => {
       const err = new Error('The budget was imported but could not be uploaded to the Actual server, so it has no sync id and is not reachable. Check the Actual Server connection and retry the import, retrying replaces the incomplete copy');
 
