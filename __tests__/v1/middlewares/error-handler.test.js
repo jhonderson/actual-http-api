@@ -216,6 +216,7 @@ describe('Error Handler Middleware', () => {
         ['network-failure', 500, checkUrl],
         ['network', 500, checkUrl],
         ['invalid-password', 500, checkCredentials],
+        ['too-many-requests', 500, 'Too many failed sign ins to Actual Server, check Actual Server password and try again in a few minutes'],
         ['token-expired', 500, checkCredentials],
         ['unauthorized', 500, checkCredentials],
         ['budget-not-found', 404, 'library message'],

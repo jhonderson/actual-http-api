@@ -9,6 +9,7 @@ const LIBRARY_ERRORS = new Map([
   ['network-failure', { status: 500, message: CHECK_URL_MESSAGE }],
   ['network', { status: 500, message: CHECK_URL_MESSAGE }],
   ['invalid-password', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
+  ['too-many-requests', { status: 500, message: 'Too many failed sign ins to Actual Server, check Actual Server password and try again in a few minutes' }],
   ['token-expired', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
   ['unauthorized', { status: 500, message: CHECK_CREDENTIALS_MESSAGE }],
   ['budget-not-found', { status: 404 }],

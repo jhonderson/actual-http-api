@@ -184,6 +184,27 @@ describe('Actual Client Provider', () => {
       expect(results.map((result) => result.status)).toEqual(['rejected', 'rejected']);
       expect(mockActualApi.init).toHaveBeenCalledTimes(1);
     });
+
+    it.each(['invalid-password', 'too-many-requests'])('should wait 5 minutes before signing in again after %s', async (code) => {
+      const error = Object.assign(new Error(`Authentication failed: ${code}`), { code });
+      mockActualApi.init.mockRejectedValueOnce(error);
+
+      await expect(provider.getActualApiClient()).rejects.toBe(error);
+      jest.advanceTimersByTime(5 * 60 * 1000 - 1);
+      await expect(provider.getActualApiClient()).rejects.toBe(error);
+      expect(mockActualApi.init).toHaveBeenCalledTimes(1);
+
+      jest.advanceTimersByTime(1);
+      await expect(provider.getActualApiClient()).resolves.toBe(mockActualApi);
+      expect(mockActualApi.init).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not wait after a network failure', async () => {
+      mockActualApi.init.mockRejectedValueOnce(Object.assign(new Error('offline'), { code: 'network-failure' }));
+
+      await expect(provider.getActualApiClient()).rejects.toThrow('offline');
+      await expect(provider.getActualApiClient()).resolves.toBe(mockActualApi);
+    });
   });
 
   describe('idle timeout', () => {
