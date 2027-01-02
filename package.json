@@ -8,7 +8,8 @@
     "start": "node server.js",
     "test": "jest",
     "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage"
+    "test:coverage": "jest --coverage",
+    "test:e2e": "node --test e2e/api.e2e.js"
   },
   "author": "jhonderson",
   "license": "MIT",
