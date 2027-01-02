@@ -127,6 +127,12 @@ http://localhost:5007/api-docs/
 npm test
 ```
 
+- Run end-to-end tests. They build the Docker image and test it against a real Actual server with test budgets (Docker required):
+
+```bash
+npm run test:e2e
+```
+
 ## Usage Examples
 
 See [USAGE_EXAMPLES.md](examples/USAGE_EXAMPLES.md) for ready-to-use use cases:

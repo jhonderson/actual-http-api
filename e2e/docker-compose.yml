@@ -1,0 +1,15 @@
+name: actual-http-api-e2e
+services:
+  actual:
+    image: actualbudget/actual-server:${ACTUAL_VERSION:?run it with npm run test:e2e}
+    ports:
+      - '127.0.0.1:15006:5006'
+  api:
+    image: actual-http-api:e2e
+    build: ..
+    ports:
+      - '127.0.0.1:15007:5007'
+    environment:
+      ACTUAL_SERVER_URL: http://actual:5006
+      ACTUAL_SERVER_PASSWORD: e2e-server-password
+      API_KEY: e2e-api-key
