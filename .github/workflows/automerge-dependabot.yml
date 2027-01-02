@@ -1,20 +1,29 @@
-name: Enable Dependabot Auto-Merge
+name: Merge Dependabot PRs
 
+# Runs once every job of the CI workflow has finished, so an update is merged only if they all passed
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
 
 permissions:
   contents: read
-  pull-requests: write
+  pull-requests: read
 
 jobs:
   automerge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.actor.login == 'dependabot[bot]'
+      && github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
 
     steps:
-      - name: Enable auto-merge
-        run: gh pr merge --auto --squash "${{ github.event.pull_request.html_url }}"
+      - name: Merge the pull request
+        # --match-head-commit refuses the merge if the branch changed after the tested commit
+        run: gh pr merge "$BRANCH" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$TESTED_COMMIT"
         env:
           GH_TOKEN: ${{ secrets.ACTIONS_PAT }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          TESTED_COMMIT: ${{ github.event.workflow_run.head_sha }}
